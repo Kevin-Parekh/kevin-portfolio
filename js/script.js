@@ -108,17 +108,73 @@
   function initContactForm() {
     var form = document.getElementById("contact-form");
     var success = document.getElementById("contact-success");
+    var errorBox = document.getElementById("contact-error");
+    var errorText = document.getElementById("contact-error-text");
+    var submitBtn = document.getElementById("submit-btn");
+    var btnText = submitBtn ? submitBtn.querySelector(".btn-text") : null;
+    var btnSpinner = submitBtn ? submitBtn.querySelector(".btn-spinner") : null;
     if (!form || !success) return;
 
-    form.addEventListener("submit", function (e) {
+    function setLoading(loading) {
+      if (submitBtn) submitBtn.disabled = loading;
+      if (btnText) btnText.hidden = loading;
+      if (btnSpinner) btnSpinner.hidden = !loading;
+    }
+
+    function showError(msg) {
+      if (errorBox && errorText) {
+        errorText.textContent = msg || "Something went wrong. Please try again.";
+        errorBox.hidden = false;
+        errorBox.focus();
+      }
+    }
+
+    function hideError() {
+      if (errorBox) errorBox.hidden = true;
+    }
+
+    form.addEventListener("submit", async function (e) {
       e.preventDefault();
       if (!form.checkValidity()) {
         form.reportValidity();
         return;
       }
-      form.hidden = true;
-      success.hidden = false;
-      success.focus();
+
+      hideError();
+      setLoading(true);
+
+      var formData = {
+        full_name: form.full_name.value.trim(),
+        email: form.email.value.trim(),
+        subject: form.subject.value,
+        message: form.message.value.trim(),
+      };
+
+      try {
+        if (typeof supabaseClient === "undefined") {
+          throw new Error("Supabase client is not loaded. Please refresh and try again.");
+        }
+
+        var { error } = await supabaseClient
+          .from("contact_submissions")
+          .insert([formData]);
+
+        if (error) throw error;
+
+        // Success
+        form.reset();
+        form.hidden = true;
+        success.hidden = false;
+        success.focus();
+      } catch (err) {
+        var message =
+          err && err.message
+            ? err.message
+            : "Something went wrong. Please try again.";
+        showError(message);
+      } finally {
+        setLoading(false);
+      }
     });
   }
 

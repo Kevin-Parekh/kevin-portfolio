@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Admin — View contact form submissions." />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin — Submissions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <style>
+        /* ── Admin page layout ── */
+        .admin-page {
+            max-width: 64rem;
+            margin: 0 auto;
+            padding: var(--section-y-loose) var(--content-pad-x) calc(var(--section-y-loose) + 1rem);
+        }
+
+        .admin-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.75rem 1.5rem;
+            margin-bottom: clamp(2rem, 5vw, 3rem);
+        }
+
+        .admin-title {
+            margin: 0;
+            font-family: var(--font-heading);
+            font-size: clamp(1.65rem, 3.5vw, var(--fs-section));
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: var(--lh-heading);
+            color: #0f172a;
+        }
+
+        .admin-count {
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .admin-count .unread-dot {
+            display: inline-block;
+            width: 0.5rem;
+            height: 0.5rem;
+            background: #3b82f6;
+            border-radius: 50%;
+            margin-right: 0.25rem;
+            vertical-align: middle;
+        }
+
+        /* ── Filter bar ── */
+        .admin-filters {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .filter-btn {
+            padding: 0.45rem 1rem;
+            font-family: var(--font-body);
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: #475569;
+            background: #f1f5f9;
+            border: 1px solid transparent;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .filter-btn:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .filter-btn.is-active {
+            background: #1e293b;
+            color: #f8fafc;
+        }
+
+        /* ── Loading state ── */
+        .admin-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            padding: 4rem 1rem;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .admin-loading-spinner {
+            width: 2rem;
+            height: 2rem;
+            border: 3px solid #e2e8f0;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── Empty state ── */
+        .admin-empty {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: #94a3b8;
+            font-size: 1.125rem;
+        }
+
+        .admin-empty-icon {
+            display: block;
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        /* ── Error state ── */
+        .admin-error {
+            padding: 1.25rem 1.5rem;
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-radius: 0.75rem;
+            color: #b91c1c;
+            font-weight: 500;
+        }
+
+        /* ── Submission cards ── */
+        .submissions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .submission-card {
+            padding: 1.5rem 1.5rem 1.25rem;
+            background: #fff;
+            border-radius: 0.875rem;
+            border-left: 4px solid #3b82f6;
+            box-shadow:
+                0 1px 3px rgba(15, 23, 42, 0.05),
+                0 6px 20px rgba(15, 23, 42, 0.06);
+            transition: box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.3s ease;
+            animation: card-in 0.4s ease both;
+        }
+
+        .submission-card:nth-child(1) {
+            animation-delay: 0.03s;
+        }
+
+        .submission-card:nth-child(2) {
+            animation-delay: 0.07s;
+        }
+
+        .submission-card:nth-child(3) {
+            animation-delay: 0.11s;
+        }
+
+        .submission-card:nth-child(4) {
+            animation-delay: 0.15s;
+        }
+
+        .submission-card:nth-child(5) {
+            animation-delay: 0.19s;
+        }
+
+        @keyframes card-in {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .submission-card:hover {
+            box-shadow:
+                0 4px 8px rgba(15, 23, 42, 0.07),
+                0 12px 28px rgba(15, 23, 42, 0.09);
+        }
+
+        .submission-card.is-read {
+            border-left-color: #cbd5e1;
+            opacity: 0.72;
+        }
+
+        .submission-card.is-read:hover {
+            opacity: 1;
+        }
+
+        .card-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.5rem 1rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .card-sender-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            min-width: 0;
+        }
+
+        .card-name {
+            margin: 0;
+            font-family: var(--font-heading);
+            font-size: clamp(1.1rem, 2vw, 1.25rem);
+            font-weight: 700;
+            line-height: var(--lh-heading);
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-unread-badge {
+            display: inline-block;
+            padding: 0.15rem 0.55rem;
+            font-family: var(--font-body);
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #1d4ed8;
+            background: #dbeafe;
+            border-radius: 9999px;
+            line-height: 1.6;
+        }
+
+        .is-read .card-unread-badge {
+            display: none;
+        }
+
+        .card-email {
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            color: #64748b;
+            word-break: break-all;
+        }
+
+        .card-email a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .card-email a:hover {
+            text-decoration: underline;
+        }
+
+        .card-date {
+            font-family: var(--font-body);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: #94a3b8;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .card-subject {
+            display: inline-block;
+            margin-bottom: 0.65rem;
+            padding: 0.25rem 0.65rem;
+            font-family: var(--font-body);
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            color: #334155;
+            background: #f1f5f9;
+            border-radius: 0.25rem;
+            text-transform: capitalize;
+        }
+
+        .card-message {
+            margin: 0 0 1rem;
+            font-family: var(--font-body);
+            font-size: var(--fs-body);
+            line-height: var(--lh-body);
+            color: #374151;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .card-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .mark-read-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.45rem 1rem;
+            font-family: var(--font-body);
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: #2563eb;
+            background: transparent;
+            border: 1.5px solid #bfdbfe;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .mark-read-btn:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+        }
+
+        .mark-read-btn:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+
+        .mark-read-btn:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        .is-read .mark-read-btn {
+            color: #64748b;
+            border-color: #e2e8f0;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 32rem) {
+            .submission-card {
+                padding: 1.15rem 1.1rem 1rem;
+            }
+
+            .card-top-row {
+                flex-direction: column;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .submission-card {
+                animation: none;
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <a class="logo" href="index.html">Kevin Parekh</a>
+        <nav class="site-nav" aria-label="Primary">
+            <a href="index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="projects.html">Projects</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+    </header>
+
+    <main class="admin-page">
+        <div class="admin-header">
+            <h1 class="admin-title">Submissions</h1>
+            <span class="admin-count" id="admin-count"></span>
+        </div>
+
+        <div class="admin-filters" id="admin-filters">
+            <button class="filter-btn is-active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="unread">Unread</button>
+            <button class="filter-btn" data-filter="read">Read</button>
+        </div>
+
+        <div id="admin-loading" class="admin-loading">
+            <div class="admin-loading-spinner"></div>
+            <span>Loading submissions…</span>
+        </div>
+
+        <div id="admin-error" class="admin-error" hidden></div>
+        <div id="admin-empty" class="admin-empty" hidden>
+            <span class="admin-empty-icon">📭</span>
+            No submissions yet.
+        </div>
+        <div id="submissions-list" class="submissions-list"></div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <div class="site-footer-brand">
+                <a class="site-footer-name" href="index.html">Kevin Parekh</a>
+                <p class="site-footer-tagline">
+                    UX designer · Human-centered digital experiences that people enjoy using.
+                </p>
+            </div>
+            <nav class="site-footer-nav" aria-label="Footer">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="projects.html">Projects</a>
+                <a href="contact.html">Contact</a>
+            </nav>
+            <div class="site-footer-social">
+                <p class="site-footer-social-heading">Connect</p>
+                <ul class="site-footer-social-list">
+                    <li><a href="https://www.linkedin.com/in/kevinparekh" target="_blank"
+                            rel="noopener noreferrer">LinkedIn</a></li>
+                    <li><a href="https://dribbble.com/kevinparekh" target="_blank"
+                            rel="noopener noreferrer">Dribbble</a></li>
+                    <li><a href="https://github.com/kevinparekh" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </li>
+                </ul>
+            </div>
+            <p class="site-footer-copy">
+                &copy; <span id="year"></span> Kevin Parekh. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script src="js/supabase-config.js" defer></script>
+    <script defer>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Year
+            var yearEl = document.getElementById("year");
+            if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+            // DOM refs
+            var loadingEl = document.getElementById("admin-loading");
+            var errorEl = document.getElementById("admin-error");
+            var emptyEl = document.getElementById("admin-empty");
+            var listEl = document.getElementById("submissions-list");
+            var countEl = document.getElementById("admin-count");
+            var filtersEl = document.getElementById("admin-filters");
+            var filterBtns = filtersEl.querySelectorAll(".filter-btn");
+
+            var allSubmissions = [];
+            var currentFilter = "all";
+
+            // ── Helpers ──
+            function formatDate(iso) {
+                if (!iso) return "—";
+                var d = new Date(iso);
+                return d.toLocaleDateString("en-IN", {
+                    day: "numeric", month: "short", year: "numeric"
+                }) + ", " + d.toLocaleTimeString("en-IN", {
+                    hour: "2-digit", minute: "2-digit"
+                });
+            }
+
+            function subjectLabel(val) {
+                var labels = {
+                    project: "Project Enquiry",
+                    collaboration: "Collaboration",
+                    hi: "Just Saying Hi",
+                    other: "Other"
+                };
+                return labels[val] || val || "—";
+            }
+
+            function updateCount() {
+                var unread = allSubmissions.filter(function (s) { return !s.is_read; }).length;
+                var total = allSubmissions.length;
+                countEl.innerHTML = total + " total" + (unread
+                    ? ' &nbsp;·&nbsp; <span class="unread-dot"></span>' + unread + " unread"
+                    : "");
+            }
+
+            // ── Render ──
+            function renderCards() {
+                var filtered = allSubmissions;
+                if (currentFilter === "unread") {
+                    filtered = allSubmissions.filter(function (s) { return !s.is_read; });
+                } else if (currentFilter === "read") {
+                    filtered = allSubmissions.filter(function (s) { return s.is_read; });
+                }
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = "";
+                    emptyEl.hidden = false;
+                    return;
+                }
+
+                emptyEl.hidden = true;
+                listEl.innerHTML = filtered.map(function (sub) {
+                    return '<div class="submission-card' + (sub.is_read ? ' is-read' : '') + '" data-id="' + sub.id + '">' +
+                        '<div class="card-top-row">' +
+                        '<div class="card-sender-info">' +
+                        '<h2 class="card-name">' +
+                        escapeHtml(sub.full_name || "Unknown") +
+                        '<span class="card-unread-badge">New</span>' +
+                        '</h2>' +
+                        '<span class="card-email"><a href="mailto:' + escapeHtml(sub.email) + '">' + escapeHtml(sub.email) + '</a></span>' +
+                        '</div>' +
+                        '<span class="card-date">' + formatDate(sub.created_at) + '</span>' +
+                        '</div>' +
+                        '<span class="card-subject">' + escapeHtml(subjectLabel(sub.subject)) + '</span>' +
+                        '<p class="card-message">' + escapeHtml(sub.message || "") + '</p>' +
+                        '<div class="card-actions">' +
+                        '<button class="mark-read-btn" data-id="' + sub.id + '"' + (sub.is_read ? ' disabled' : '') + '>' +
+                        (sub.is_read ? '✓ Read' : '☐ Mark as read') +
+                        '</button>' +
+                        '</div>' +
+                        '</div>';
+                }).join("");
+            }
+
+            function escapeHtml(str) {
+                var div = document.createElement("div");
+                div.appendChild(document.createTextNode(str));
+                return div.innerHTML;
+            }
+
+            // ── Fetch submissions ──
+            async function fetchSubmissions() {
+                loadingEl.hidden = false;
+                errorEl.hidden = true;
+                emptyEl.hidden = true;
+                listEl.innerHTML = "";
+
+                try {
+                    if (typeof supabaseClient === "undefined") {
+                        throw new Error("Supabase client is not loaded.");
+                    }
+
+                    var { data, error } = await supabaseClient
+                        .from("contact_submissions")
+                        .select("*")
+                        .order("created_at", { ascending: false });
+
+                    if (error) throw error;
+
+                    allSubmissions = data || [];
+                    updateCount();
+                    renderCards();
+                } catch (err) {
+                    errorEl.textContent = "Failed to load submissions: " + (err.message || "Unknown error");
+                    errorEl.hidden = false;
+                } finally {
+                    loadingEl.hidden = true;
+                }
+            }
+
+            // ── Mark as read ──
+            async function markAsRead(id, btn) {
+                btn.disabled = true;
+                btn.textContent = "…";
+
+                try {
+                    var { error } = await supabaseClient
+                        .from("contact_submissions")
+                        .update({ is_read: true })
+                        .eq("id", id);
+
+                    if (error) throw error;
+
+                    // Update local state
+                    allSubmissions = allSubmissions.map(function (s) {
+                        if (s.id === id) s.is_read = true;
+                        return s;
+                    });
+
+                    updateCount();
+                    renderCards();
+                } catch (err) {
+                    alert("Could not mark as read: " + (err.message || "Unknown error"));
+                    btn.disabled = false;
+                    btn.textContent = "☐ Mark as read";
+                }
+            }
+
+            // ── Event: card action buttons (delegated) ──
+            listEl.addEventListener("click", function (e) {
+                var btn = e.target.closest(".mark-read-btn");
+                if (!btn || btn.disabled) return;
+                var id = btn.getAttribute("data-id");
+                markAsRead(id, btn);
+            });
+
+            // ── Event: filter buttons ──
+            filtersEl.addEventListener("click", function (e) {
+                var btn = e.target.closest(".filter-btn");
+                if (!btn) return;
+                currentFilter = btn.getAttribute("data-filter");
+                filterBtns.forEach(function (b) { b.classList.remove("is-active"); });
+                btn.classList.add("is-active");
+                renderCards();
+            });
+
+            // ── Init ──
+            fetchSubmissions();
+        });
+    </script>
+</body>
+
+</html>

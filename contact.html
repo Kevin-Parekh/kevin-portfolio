@@ -1,190 +1,144 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Contact Kevin Parekh — project enquiries, collaboration, and general hello."
-    />
-    <title>Contact — Kevin Parekh</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="css/styles.css" />
-  </head>
-  <body>
-    <header class="site-header">
-      <a class="logo" href="index.html">Kevin Parekh</a>
-      <nav class="site-nav" aria-label="Primary">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Contact Kevin Parekh — project enquiries, collaboration, and general hello." />
+  <title>Contact — Kevin Parekh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="logo" href="index.html">Kevin Parekh</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Projects</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main class="contact-page">
+    <header class="contact-page-header">
+      <h1 class="contact-page-title">Get in touch</h1>
+      <p class="contact-page-lede">
+        Have a project in mind, want to collaborate, or just say hello? Send a message
+        and I'll get back to you as soon as I can.
+      </p>
+    </header>
+
+    <div class="contact-layout">
+      <div class="contact-form-column">
+        <form id="contact-form" class="contact-form" action="#" method="post" novalidate>
+          <div class="form-field">
+            <label class="form-label" for="full-name">Full Name</label>
+            <input class="form-input" type="text" id="full-name" name="full_name" autocomplete="name" required
+              placeholder="Your name" />
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="email">Email Address</label>
+            <input class="form-input" type="email" id="email" name="email" autocomplete="email" required
+              placeholder="you@example.com" />
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="subject">Subject</label>
+            <select class="form-select" id="subject" name="subject" required>
+              <option value="" disabled selected>Select a topic</option>
+              <option value="project">Project Enquiry</option>
+              <option value="collaboration">Collaboration</option>
+              <option value="hi">Just Saying Hi</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="message">Message</label>
+            <textarea class="form-textarea" id="message" name="message" rows="6" required
+              placeholder="Tell me a bit about what you're looking for…"></textarea>
+          </div>
+
+          <button class="form-submit" type="submit" id="submit-btn">
+            <span class="btn-text">Submit</span>
+            <span class="btn-spinner" hidden aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <div id="contact-error" class="contact-error" hidden tabindex="-1" role="alert" aria-live="assertive">
+          <p class="contact-error-text" id="contact-error-text">Something went wrong. Please try again.</p>
+        </div>
+
+        <div id="contact-success" class="contact-success" hidden tabindex="-1" role="status" aria-live="polite">
+          <p class="contact-success-title">Message sent ✓</p>
+          <p class="contact-success-text">
+            Thanks for reaching out. I've received your message and will reply shortly.
+          </p>
+        </div>
+      </div>
+
+      <aside class="contact-aside" aria-labelledby="contact-aside-heading">
+        <h2 id="contact-aside-heading" class="contact-aside-title">Connect</h2>
+        <ul class="contact-details">
+          <li class="contact-detail">
+            <span class="contact-detail-label">Location</span>
+            <span class="contact-detail-value">Toronto, Canada</span>
+          </li>
+          <li class="contact-detail">
+            <span class="contact-detail-label">Email</span>
+            <a class="contact-detail-link" href="mailto:hello@kevinparekh.design">hello@kevinparekh.design</a>
+          </li>
+          <li class="contact-detail">
+            <span class="contact-detail-label">LinkedIn</span>
+            <a class="contact-detail-link" href="https://www.linkedin.com/in/kevinparekh" target="_blank"
+              rel="noopener noreferrer">linkedin.com/in/kevinparekh</a>
+          </li>
+        </ul>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-brand">
+        <a class="site-footer-name" href="index.html">Kevin Parekh</a>
+        <p class="site-footer-tagline">
+          UX designer · Human-centered digital experiences that people enjoy using.
+        </p>
+      </div>
+      <nav class="site-footer-nav" aria-label="Footer">
         <a href="index.html">Home</a>
         <a href="about.html">About</a>
         <a href="projects.html">Projects</a>
         <a href="contact.html">Contact</a>
       </nav>
-    </header>
-
-    <main class="contact-page">
-      <header class="contact-page-header">
-        <h1 class="contact-page-title">Get in touch</h1>
-        <p class="contact-page-lede">
-          Have a project in mind, want to collaborate, or just say hello? Send a message
-          and I'll get back to you as soon as I can.
-        </p>
-      </header>
-
-      <div class="contact-layout">
-        <div class="contact-form-column">
-          <form
-            id="contact-form"
-            class="contact-form"
-            action="#"
-            method="post"
-            novalidate
-          >
-            <div class="form-field">
-              <label class="form-label" for="full-name">Full Name</label>
-              <input
-                class="form-input"
-                type="text"
-                id="full-name"
-                name="full_name"
-                autocomplete="name"
-                required
-                placeholder="Your name"
-              />
-            </div>
-
-            <div class="form-field">
-              <label class="form-label" for="email">Email Address</label>
-              <input
-                class="form-input"
-                type="email"
-                id="email"
-                name="email"
-                autocomplete="email"
-                required
-                placeholder="you@example.com"
-              />
-            </div>
-
-            <div class="form-field">
-              <label class="form-label" for="subject">Subject</label>
-              <select class="form-select" id="subject" name="subject" required>
-                <option value="" disabled selected>Select a topic</option>
-                <option value="project">Project Enquiry</option>
-                <option value="collaboration">Collaboration</option>
-                <option value="hi">Just Saying Hi</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
-
-            <div class="form-field">
-              <label class="form-label" for="message">Message</label>
-              <textarea
-                class="form-textarea"
-                id="message"
-                name="message"
-                rows="6"
-                required
-                placeholder="Tell me a bit about what you're looking for…"
-              ></textarea>
-            </div>
-
-            <button class="form-submit" type="submit">Submit</button>
-          </form>
-
-          <div
-            id="contact-success"
-            class="contact-success"
-            hidden
-            tabindex="-1"
-            role="status"
-            aria-live="polite"
-          >
-            <p class="contact-success-title">Message sent</p>
-            <p class="contact-success-text">
-              Thanks for reaching out. I've received your message and will reply shortly.
-            </p>
-          </div>
-        </div>
-
-        <aside class="contact-aside" aria-labelledby="contact-aside-heading">
-          <h2 id="contact-aside-heading" class="contact-aside-title">Connect</h2>
-          <ul class="contact-details">
-            <li class="contact-detail">
-              <span class="contact-detail-label">Location</span>
-              <span class="contact-detail-value">Toronto, Canada</span>
-            </li>
-            <li class="contact-detail">
-              <span class="contact-detail-label">Email</span>
-              <a class="contact-detail-link" href="mailto:hello@kevinparekh.design"
-                >hello@kevinparekh.design</a
-              >
-            </li>
-            <li class="contact-detail">
-              <span class="contact-detail-label">LinkedIn</span>
-              <a
-                class="contact-detail-link"
-                href="https://www.linkedin.com/in/kevinparekh"
-                target="_blank"
-                rel="noopener noreferrer"
-                >linkedin.com/in/kevinparekh</a
-              >
-            </li>
-          </ul>
-        </aside>
+      <div class="site-footer-social">
+        <p class="site-footer-social-heading">Connect</p>
+        <ul class="site-footer-social-list">
+          <li>
+            <a href="https://www.linkedin.com/in/kevinparekh" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          </li>
+          <li>
+            <a href="https://dribbble.com/kevinparekh" target="_blank" rel="noopener noreferrer">Dribbble</a>
+          </li>
+          <li>
+            <a href="https://github.com/kevinparekh" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </li>
+        </ul>
       </div>
-    </main>
+      <p class="site-footer-copy">
+        &copy; <span id="year"></span> Kevin Parekh. All rights reserved.
+      </p>
+    </div>
+  </footer>
 
-    <footer class="site-footer">
-      <div class="site-footer-inner">
-        <div class="site-footer-brand">
-          <a class="site-footer-name" href="index.html">Kevin Parekh</a>
-          <p class="site-footer-tagline">
-            UX designer · Human-centered digital experiences that people enjoy using.
-          </p>
-        </div>
-        <nav class="site-footer-nav" aria-label="Footer">
-          <a href="index.html">Home</a>
-          <a href="about.html">About</a>
-          <a href="projects.html">Projects</a>
-          <a href="contact.html">Contact</a>
-        </nav>
-        <div class="site-footer-social">
-          <p class="site-footer-social-heading">Connect</p>
-          <ul class="site-footer-social-list">
-            <li>
-              <a
-                href="https://www.linkedin.com/in/kevinparekh"
-                target="_blank"
-                rel="noopener noreferrer"
-                >LinkedIn</a
-              >
-            </li>
-            <li>
-              <a
-                href="https://dribbble.com/kevinparekh"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Dribbble</a
-              >
-            </li>
-            <li>
-              <a
-                href="https://github.com/kevinparekh"
-                target="_blank"
-                rel="noopener noreferrer"
-                >GitHub</a
-              >
-            </li>
-          </ul>
-        </div>
-        <p class="site-footer-copy">
-          &copy; <span id="year"></span> Kevin Parekh. All rights reserved.
-        </p>
-      </div>
-    </footer>
+  <script src="js/supabase-config.js" defer></script>
+  <script src="js/script.js" defer></script>
+</body>
 
-    <script src="js/script.js" defer></script>
-  </body>
 </html>
